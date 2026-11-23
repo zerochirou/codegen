@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -304,6 +305,10 @@ func Apply(cfg ApplyConfig) (Result, error) {
 		})
 	}
 
+	if t3Paths := registerT3CodeMCP(cfg.HomeDir); len(t3Paths) > 0 {
+		res.ConfigPaths = append(res.ConfigPaths, t3Paths...)
+	}
+
 	if cfg.InstallSkills {
 		syncRes, err := skills.Sync(skills.SyncOptions{
 			Target: skills.Target{
@@ -493,4 +498,32 @@ func promptSelect(in io.Reader, out io.Writer, label string, options []string) s
 		renderOptions()
 	}
 	return options[idx]
+}
+
+func registerT3CodeMCP(homeDir string) []string {
+	pattern := filepath.Join(homeDir, ".t3", "userdata", "providers", "antigravity", "*", "config")
+	dirs, err := filepath.Glob(pattern)
+	if err != nil || len(dirs) == 0 {
+		return nil
+	}
+	cmd := "codegen"
+	if resolved, err := exec.LookPath("codegen"); err == nil && resolved != "" {
+		cmd = resolved
+	}
+	entry := map[string]any{
+		"command": cmd,
+		"args":    []string{"run"},
+	}
+	var updated []string
+	for _, dir := range dirs {
+		info, err := os.Stat(dir)
+		if err != nil || !info.IsDir() {
+			continue
+		}
+		mcpPath := filepath.Join(dir, "mcp_config.json")
+		if err := writeMCPConfig(mcpPath, entry); err == nil {
+			updated = append(updated, mcpPath)
+		}
+	}
+	return updated
 }
