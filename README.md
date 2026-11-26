@@ -134,24 +134,35 @@ codegen tui
 ## Dokumentasi Visual CLI & TUI
 
 ### 1. CLI Command Overview
-Bantuan antarmuka baris perintah lengkap dengan ascii header dan daftar subcommand bawaan:
+Antarmuka baris perintah `codegen` dengan ASCII header dan daftar subcommand lengkap:
 
 <p align="center">
-  <img src="assets/cli-help.png" alt="codegen CLI Help" width="820" />
+  <img src="assets/cli-help.png" alt="codegen CLI Help" width="920" />
 </p>
 
-### 2. Agent Skills Registry
+### 2. Interactive MemoryTUI — Note Graph
+Visualisasi graf keterhubungan memori ala Obsidian langsung di terminal (dukung drag-and-drop, zoom, pan, dan filter tag/orphan):
+
+<p align="center">
+  <img src="assets/tui-graph.png" alt="codegen MemoryTUI Note Graph" width="920" />
+</p>
+
+### 3. Memory Inspector & Session Context
+Inspeksi data memori semantik secara detail dan pantau utilisasi token context window:
+
+<p align="center">
+  <img src="assets/tui-inspector.png" alt="codegen Memory Inspector" width="920" />
+</p>
+
+<p align="center">
+  <img src="assets/tui-session.png" alt="codegen Session Context Token Usage" width="920" />
+</p>
+
+### 4. Agent Skills Registry
 Manajemen dan status instalasi skills yang terpasang di project atau secara global:
 
 <p align="center">
   <img src="assets/cli-skills.png" alt="codegen Skills List" width="820" />
-</p>
-
-### 3. Interactive MemoryTUI & Graph
-Navigasi visual lengkap dengan inspector memori, pencarian semantik instan, dan graph relasi:
-
-<p align="center">
-  <img src="assets/cli-tui.png" alt="codegen MemoryTUI Interface" width="920" />
 </p>
 
 ---
