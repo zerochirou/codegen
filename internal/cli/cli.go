@@ -157,6 +157,41 @@ func NewRootCmd(deps Deps) *cobra.Command {
 	initCmd.Flags().BoolVar(&initNoSkills, "no-skills", false, "Skip installing agent skills")
 	root.AddCommand(initCmd)
 
+	// delete subcommand
+	var deleteGlobal bool
+	var deletePath string
+	var deletePurge bool
+	deleteCmd := &cobra.Command{
+		Use:   "delete",
+		Short: "Remove codegen configuration and MCP registrations (per-project by default, or --global)",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			res, err := initwizard.Delete(initwizard.DeleteOptions{
+				Global:      deleteGlobal,
+				ProjectPath: deletePath,
+				Purge:       deletePurge,
+			})
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "Removed codegen (%s):\n", res.Scope)
+			for _, p := range res.RemovedPaths {
+				fmt.Fprintf(out, "  - deleted %s\n", p)
+			}
+			for _, p := range res.UpdatedPaths {
+				fmt.Fprintf(out, "  - updated %s\n", p)
+			}
+			if len(res.RemovedPaths) == 0 && len(res.UpdatedPaths) == 0 {
+				fmt.Fprintln(out, "  (nothing to remove)")
+			}
+			return nil
+		},
+	}
+	deleteCmd.Flags().BoolVarP(&deleteGlobal, "global", "g", false, "Remove global codegen configuration and MCP registrations")
+	deleteCmd.Flags().StringVar(&deletePath, "path", "", "Project directory to remove codegen from")
+	deleteCmd.Flags().BoolVar(&deletePurge, "purge", false, "Also delete ChromaDB vector data directory")
+	root.AddCommand(deleteCmd)
+
 	root.AddCommand(newSkillsCmd(deps))
 
 	// update subcommand

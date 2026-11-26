@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"os"
+	"os/exec"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -60,7 +62,49 @@ func newSkillsCmd(deps Deps) *cobra.Command {
 
 	skillsCmd.AddCommand(newSkillsUpdateCmd(deps))
 	skillsCmd.AddCommand(newSkillsListCmd(deps))
+	skillsCmd.AddCommand(newSkillsAddCmd())
 	return skillsCmd
+}
+
+func newSkillsAddCmd() *cobra.Command {
+	var global bool
+	var projectPath string
+
+	cmd := &cobra.Command{
+		Use:     "add <source> [skill...]",
+		Aliases: []string{"install"},
+		Short:   "Install skills via official skills.sh (npx skills add) and register in skills-lock.json",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if global && projectPath != "" {
+				return fmt.Errorf("--global and --path cannot be used together")
+			}
+			npxPath, err := exec.LookPath("npx")
+			if err != nil {
+				return fmt.Errorf("npx is required to install skills via skills.sh: %w", err)
+			}
+			npxArgs := []string{"--yes", "skills", "add", args[0]}
+			for _, s := range args[1:] {
+				npxArgs = append(npxArgs, "--skill", s)
+			}
+			if global {
+				npxArgs = append(npxArgs, "-g")
+			}
+			npxArgs = append(npxArgs, "-y")
+
+			c := exec.CommandContext(cmd.Context(), npxPath, npxArgs...)
+			c.Stdout = cmd.OutOrStdout()
+			c.Stderr = cmd.ErrOrStderr()
+			c.Stdin = os.Stdin
+			if projectPath != "" {
+				c.Dir = projectPath
+			}
+			return c.Run()
+		},
+	}
+	cmd.Flags().BoolVarP(&global, "global", "g", false, "Install skills globally")
+	cmd.Flags().StringVar(&projectPath, "path", "", "Project directory to install skills into")
+	return cmd
 }
 
 func newSkillsUpdateCmd(deps Deps) *cobra.Command {

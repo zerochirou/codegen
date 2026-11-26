@@ -1,29 +1,71 @@
-```text
- ██████╗ ██████╗ ██████╗ ███████╗ ██████╗ ███████╗███╗   ██╗
-██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔════╝ ██╔════╝████╗  ██║
-██║     ██║   ██║██║  ██║█████╗  ██║  ███╗█████╗  ██╔██╗ ██║
-██║     ██║   ██║██║  ██║██╔══╝  ██║   ██║██╔══╝  ██║╚██╗██║
-╚██████╗╚██████╔╝██████╔╝███████╗╚██████╔╝███████╗██║ ╚████║
- ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝
-```
+<div align="center">
+  <img src="assets/logo.png" width="100" height="100" alt="codegen logo" />
+  <h1>codegen</h1>
 
-**AI Agent Memory, Engineering Skills, & MemoryTUI — 100% Go, lokal, tanpa server eksternal.**
+  <p><strong>AI Agent Long-Term Memory, Engineering Skills, & Interactive MemoryTUI<br />100% Pure Go · Embedded ChromaDB · Local ONNX Embeddings · Zero External Servers</strong></p>
 
-`codegen` memberi AI coding agent **ingatan jangka panjang berbasis ChromaDB lokal** (embedded `chroma-go` + ONNX `all-MiniLM-L6-v2`), **24 workflow skills**, dan **filter `antislop` otomatis di setiap sesi** agar agent tidak lupa aturan repo, keputusan arsitektur, atau standar kualitas kode/UI.
+  <p>
+    <a href="https://github.com/zerochirou/codegen/releases"><img src="https://img.shields.io/github/v/release/zerochirou/codegen?include_prereleases&label=release&color=blue" alt="Latest release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/go-%3E%3D%201.24-00ADD8?logo=go&logoColor=white" alt="Go Version" />
+    <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="Platforms" />
+    <img src="https://img.shields.io/badge/MCP-JSON--RPC%202.0-8A2BE2" alt="MCP Compatible" />
+  </p>
+
+  <p>
+    <a href="#kenapa-pakai-codegen">Kenapa Codegen</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#arsitektur--fitur-utama">Fitur Utama</a> ·
+    <a href="#dokumentasi-visual-cli--tui">CLI & TUI Gallery</a> ·
+    <a href="#workflow-skills-reference">Skills Reference</a> ·
+    <a href="#referensi-perintah-cli">Perintah CLI</a> ·
+    <a href="#lisensi">Lisensi</a>
+  </p>
+</div>
+
+<p align="center">
+  <img src="assets/cli-tui.png" alt="codegen MemoryTUI Overview" width="920" />
+</p>
+<p align="center"><sub>MemoryTUI interaktif di terminal dengan navigasi Tab, Full Text Search, Inspector detail, dan Note Graph interaktif ala Obsidian.</sub></p>
+
+---
+
+## Daftar Isi
+- [Kenapa Pakai `codegen`?](#kenapa-pakai-codegen)
+- [Quick Start](#quick-start)
+  - [1. Install CLI](#1-install-cli)
+  - [2. Inisialisasi (`codegen init`)](#2-inisialisasi-codegen-init)
+  - [3. Mulai Pakai di Agent & Cek di TUI](#3-mulai-pakai-di-agent--cek-di-tui)
+- [Arsitektur & Fitur Utama](#arsitektur--fitur-utama)
+- [Dokumentasi Visual CLI & TUI](#dokumentasi-visual-cli--tui)
+  - [1. CLI Command Overview](#1-cli-command-overview)
+  - [2. Agent Skills Registry](#2-agent-skills-registry)
+  - [3. Interactive MemoryTUI & Graph](#3-interactive-memorytui--graph)
+- [Workflow Skills Reference](#workflow-skills-reference)
+  - [1. Mode Otomatis Penuh (End-to-End)](#1-mode-otomatis-penuh-end-to-end)
+  - [2. Per Fase Engineering](#2-per-fase-engineering)
+  - [3. Manajemen Memory](#3-manajemen-memory)
+  - [4. Pindah Agen / Lanjut Sesi (`Checkpoint`)](#4-pindah-agen--lanjut-sesi-checkpoint)
+  - [5. Bantuan, Setup, & Red-Team Stress Test](#5-bantuan-setup--red-team-stress-test)
+- [Per-Project vs Global Scoping](#per-project-vs-global-scoping)
+- [Referensi Perintah CLI](#referensi-perintah-cli)
+- [MCP Tools (`codegen run`)](#mcp-tools-codegen-run)
+- [Struktur Project & Testing](#struktur-project--testing)
+- [Lisensi](#lisensi)
 
 ---
 
 ## Kenapa Pakai `codegen`?
 
-Tanpa memory & workflow, setiap kali sesi chat baru dimulai:
-- Agent lupa stack, gaya kode, dan keputusan teknis project kamu.
-- Agent langsung edit kode sebelum cek dampak ke file lain.
-- Tidak ada tempat visual untuk melihat apa saja yang "diingat" agent.
+Tanpa sistem memory & workflow terstruktur, setiap kali sesi chat AI baru dimulai:
+- **Agent Mengalami Amnesia Konteks**: Lupa arsitektur project, preferensi tim, dependensi, dan keputusan di sesi sebelumnya.
+- **Trial-and-Error Boros Token**: Agent langsung mengedit kode sebelum menganalisis dampak dependensi atau memverifikasi rancangan.
+- **Tidak Ada Transparansi**: Tidak ada tempat visual lokal untuk menginspeksi atau menghapus hal-hal yang disimpan oleh AI.
 
-Dengan `codegen`:
-1. **`codegen init`** — pasang ChromaDB lokal, daftarkan MCP `codegen-memory`, salin 24 agent skills, dan pasang rule `antislop` otomatis untuk tiap sesi.
-2. **Prompting pakai skills** — pakai `/codegen`, `/remember`, `/recall`, `/create-pr`, dst. Agent otomatis menyimpan & mencari konteks.
-3. **`codegen tui`** — buka TUI di terminal (dukung mouse & keyboard) untuk cek isi memory, cari secara semantik, atau pantau pemakaian token.
+Dengan **`codegen`**:
+1. **`codegen init`** — Konfigurasi instan ChromaDB lokal terisolasi, mendaftarkan MCP server `codegen-memory`, dan menginstal 18 workflow skills siap pakai.
+2. **Ingatan Jangka Panjang Vektor** — Menggunakan ChromaDB embedded dalam Go (`all-MiniLM-L6-v2`) untuk pencarian semantik berkecepatan tinggi tanpa dependensi Python atau Docker eksternal.
+3. **`codegen tui`** — Antarmuka terminal interaktif bergaya Obsidian Note Graph, Inspector, dan Session Context untuk mengontrol penuh data memori agent.
 
 ---
 
@@ -31,7 +73,7 @@ Dengan `codegen`:
 
 ### 1. Install CLI
 
-Jalankan installer berikut (mendukung **macOS, Linux, FreeBSD, WSL, dan Windows Git Bash** — jika Go belum terpasang, installer akan menawarkan opsi untuk install Go otomatis):
+Jalankan installer resmi (mendukung **macOS, Linux, FreeBSD, WSL, dan Windows Git Bash**):
 
 ```bash
 curl -LsSf https://zerochirou.com/codegen | sh
@@ -43,219 +85,175 @@ Untuk **Windows PowerShell**:
 irm https://raw.githubusercontent.com/zerochirou/codegen/master/scripts/install.ps1 | iex
 ```
 
-Atau jika Go (>= 1.24) sudah ada, langsung lewat `go install`:
+Atau jika Go (`>= 1.24`) sudah terpasang di sistem:
 
 ```bash
 go install github.com/zerochirou/codegen/cmd/codegen@latest
 ```
 
-> Untuk build dari repo lokal: `./scripts/setup.sh`
-
 ### 2. Inisialisasi (`codegen init`)
 
-Masuk ke folder project kamu, lalu jalankan:
+Masuk ke folder project Anda, lalu jalankan:
 
 ```bash
 codegen init
 ```
 
-Wizard interaktif akan menanyakan:
-- **Install scope**: `Per-project` atau `Global`
+Wizard interaktif Clack-style akan memandu konfigurasi:
+- **Install scope**: `Per-project` (default) atau `Global`
 - **Project name** & **ChromaDB storage path**
 - **Install agent skills?**: `Yes` / `No`
 
 ### 3. Mulai Pakai di Agent & Cek di TUI
 
-Saat prompting ke agent:
+Berikan instruksi langsung ke agent kesayangan Anda (Cursor, Claude Code, Antigravity, Gemini CLI, dll.):
+
 ```text
-/remember Project ini pakai Go 1.26, Cobra untuk CLI, dan semua handler wajib ada unit test
+/remember Project ini memakai Go 1.26, Cobra untuk CLI, dan semua handler wajib memiliki unit test.
 /codegen Tambahkan flag --json pada subcommand version
 ```
 
-Lalu cek isi memory di terminal:
+Buka terminal untuk memantau node ingatan secara visual:
+
 ```bash
 codegen tui
 ```
 
 ---
 
-## Jenis-Jenis Penggunaan Skills
+## Arsitektur & Fitur Utama
 
-Saat `codegen init` selesai (atau saat skill di-install), ada **24 skills** yang bisa kamu panggil dengan `/<nama-skill>` (plus filter `antislop` yang langsung aktif otomatis). Berikut pembagiannya dari yang paling sering dipakai sampai yang spesifik:
-
-### 1. Mode Otomatis Penuh (Dari Nol Sampai Selesai)
-
-Cocok kalau kamu ingin menyerahkan satu task utuh ke agent tanpa memandu langkah per langkah.
-
-| Skill | Kapan Dipakai | Cara Kerja |
-| --- | --- | --- |
-| `/codegen` | Fitur baru, refactor, atau bugfix menengah–besar | Menjalankan 6 fase berurutan: `recall → architect → impact → build → review → ship` |
-| `/codegen-auto-pilot` | Task kompleks yang juga butuh skill/MCP lain di environment | Sama seperti `/codegen`, tapi otomatis mendeteksi & memakai skill domain atau MCP tool lain yang relevan |
-
-Contoh:
-```text
-/codegen Buatkan rate limiter untuk endpoint login pakai token bucket
-/codegen-auto-pilot Migrasi form checkout ke komponen UI baru lalu verifikasi di browser
-```
+- **100% Embedded ChromaDB (Zero External Infrastructure)**: Berjalan di memori proses dengan persistensi SQLite lokal. Tidak butuh container Docker, server cloud, atau koneksi eksternal.
+- **Local Neural Embeddings**: Model ONNX embedding `all-MiniLM-L6-v2` tersemat langsung untuk inferensi vektor semantik cepat dan hemat memori.
+- **Standard MCP Protocol**: Mengimplementasikan JSON-RPC 2.0 stdio Model Context Protocol (MCP) yang kompatibel dengan seluruh runtime AI modern.
+- **Obsidian-Style Note Graph**: Visualisasi relasi antar memori berdasarkan tag, relasi tautan (`links`), dan `[[wiki-links]]` langsung di terminal.
+- **Skills Ecosystem**: Terintegrasi dengan ekosistem [skills.sh](https://skills.sh) untuk kemudahan menambah dan mengupdate skill agent.
 
 ---
 
-### 2. Per Fase Engineering (Dipakai Satuan Sesuai Kebutuhan)
+## Dokumentasi Visual CLI & TUI
 
-Cocok kalau kamu hanya butuh **satu tahap tertentu**—misalnya cuma mau merancang arsitektur dulu atau cuma mau audit kode yang sudah jadi.
+### 1. CLI Command Overview
+Bantuan antarmuka baris perintah lengkap dengan ascii header dan daftar subcommand bawaan:
 
-| Skill | Kapan Dipakai | Fokus Utama |
-| --- | --- | --- |
-| `/recall` | Awal sesi / sebelum mengubah modul lama | Mencari keputusan, preferensi, dan konteks project dari `codegen-memory` |
-| `/architect` | Tugas masih ambigu atau butuh blueprint sebelum ngoding | Klarifikasi edge case, tentukan file target, interface, trade-off, dan rencana verifikasi |
-| `/impact` | Setelah rencana jadi, sebelum mulai mengedit file | Analisis dampak ke file dependen, caller, test yang terpengaruh, dan runtime |
-| `/build` | Rencana sudah jelas dan siap ngoding | Tulis kode modular, tanpa duplikasi, sesuai konvensi repo |
-| `/review` | Setelah selesai edit / sebelum commit | Audit diff ala Staff Engineer + wajib jalankan test/linter/build nyata |
-| `/ship` | Pekerjaan sudah terverifikasi dan siap ditutup | Simpan keputusan penting ke `codegen-memory` dan beri ringkasan hasil yang jujur & singkat |
-| `/create-pr` | Branch siap diajukan sebagai Pull Request di GitHub | Cek branch/diff/PR template, push ke remote, dan buka PR via `gh pr create` |
+<p align="center">
+  <img src="assets/cli-help.png" alt="codegen CLI Help" width="820" />
+</p>
 
-Contoh pemakaian satuan:
-```text
-/recall Aturan penamaan API dan error handling di repo ini apa?
-/architect Rancang skema webhook retry dengan exponential backoff
-/impact Cek modul apa saja yang terdampak kalau signature Store.Save diubah
-/review Audit semua perubahan uncommitted dan jalankan go test
-/create-pr Buatkan PR ke main dari branch fitur ini
-```
+### 2. Agent Skills Registry
+Manajemen dan status instalasi skills yang terpasang di project atau secara global:
 
----
+<p align="center">
+  <img src="assets/cli-skills.png" alt="codegen Skills List" width="820" />
+</p>
 
-### 3. Manajemen Memory (Simpan, Ubah, Hapus, Rapikan)
+### 3. Interactive MemoryTUI & Graph
+Navigasi visual lengkap dengan inspector memori, pencarian semantik instan, dan graph relasi:
 
-Cocok untuk mengatur apa saja yang boleh diingat atau harus dilupakan oleh agent di ChromaDB.
-
-| Skill | Kapan Dipakai | Apa yang Dilakukan |
-| --- | --- | --- |
-| `/remember` | Ada aturan tim, preferensi pribadi, atau fakta repo yang harus awet | Cek dulu supaya tidak duplikat, lalu simpan via `save_memory` |
-| `/update-memory` | Aturan lama berubah dan perlu direvisi | Cari `memory_id` lama lalu perbarui isinya secara in-place |
-| `/forget` | Ada memory yang salah, usang, atau bikin agent bingung | Cari node terkait dan hapus dengan `delete_memory` |
-| `/codegen-memory` | Ingin menata ulang tag, `node_type`, dan ukuran memory | Best practice tagging (`preference`, `architecture`, `bugfix`, `checkpoint`) agar retrieval & TUI efisien |
-
-Contoh:
-```text
-/remember Jangan pernah pakai npm atau yarn, repo ini wajib pnpm
-/update-memory Update aturan database dari SQLite ke PostgreSQL 16
-/forget Hapus aturan lama soal setup Python uv
-```
+<p align="center">
+  <img src="assets/cli-tui.png" alt="codegen MemoryTUI Interface" width="920" />
+</p>
 
 ---
+
+## Workflow Skills Reference
+
+Saat `codegen init` dijalankan, **18 engineering workflow skills** terpasang dan dapat dipanggil kapan saja menggunakan prefix `/<nama-skill>`:
+
+### 1. Mode Otomatis Penuh (End-to-End)
+
+| Skill | Kapan Dipakai | Alur Kerja |
+| --- | --- | --- |
+| `/codegen` | Fitur baru, refaktor besar, atau bugfix komprehensif | Menjalankan siklus 6 fase berurutan: `recall → architect → impact → build → review → ship` |
+| `/codegen-auto-pilot` | Task kompleks yang memerlukan integrasi lintas domain | Menjalankan pipeline `/codegen` secara otonom dengan deteksi dan pemanggilan dinamis MCP/skill eksternal |
+
+### 2. Per Fase Engineering
+
+Gunakan fase satuan saat Anda ingin mengarahkan alur kerja agen langkah demi langkah:
+
+| Skill | Fokus Utama | Output Kunci |
+| --- | --- | --- |
+| `/recall` | Awal sesi atau sebelum mengubah modul yang sudah ada | Menarik keputusan arsitektur dan konteks dari `codegen-memory` |
+| `/architect` | Saat instruksi masih ambigu atau membutuhkan blueprint teknis | Rencana arsitektur, interface, edge cases, dan skenario verifikasi |
+| `/impact` | Setelah rencana selesai, sebelum mulai mengedit berkas | Pemetaan file caller, dependensi, unit test, dan runtime behavior |
+| `/build` | Rencana terverifikasi dan siap implementasi | Kode modular bersih, zero-duplication, sesuai kaidah codebase |
+| `/review` | Setelah modifikasi selesai atau sebelum melakukan commit | Audit diff bergaya Staff Engineer + validasi test, lint, dan build nyata |
+| `/ship` | Pekerjaan selesai dan terverifikasi penuh | Menyimpan keputusan penting ke `codegen-memory` & membuat summary |
+| `/create-pr` | Siap mengajukan Pull Request ke GitHub | Validasi branch/diff/template, push aman, dan eksekusi `gh pr create` |
+
+### 3. Manajemen Memory
+
+Kelola apa yang harus diingat atau dilupakan oleh AI di ChromaDB:
+
+| Skill | Fungsi | Keterangan |
+| --- | --- | --- |
+| `/remember` | Simpan aturan tim atau konvensi baru | Memeriksa duplikasi sebelum menyimpan ke vektor store |
+| `/update-memory` | Perbarui keputusan lama yang telah berubah | Modifikasi node secara in-place via `memory_id` |
+| `/forget` | Hapus ingatan usang atau salah | Pembersihan node dengan `delete_memory` |
+| `/codegen-memory` | Tata kelola metadata, tags, dan tipe node | Standar tagging (`decision`, `architecture`, `preference`, `checkpoint`) |
 
 ### 4. Pindah Agen / Lanjut Sesi (`Checkpoint`)
 
-| Skill | Kapan Dipakai | Cara Kerja |
+| Skill | Fungsi | Alur |
 | --- | --- | --- |
-| `/handoff` | Mau ganti model/agen, context window hampir penuh, atau lanjut besok | Menyimpan checkpoint progres (fase terakhir, file disentuh, langkah berikutnya) ke memory agar agen berikutnya bisa langsung lanjut |
+| `/handoff` | Ganti model, window penuh, atau lanjut esok hari | Menyimpan checkpoint progres ke memori agar agen lain dapat melanjutkan seketika |
 
-Contoh:
-```text
-/handoff Simpan checkpoint refactor auth sebelum pindah sesi
-/handoff Lanjutkan checkpoint tugas terakhir
-```
+### 5. Bantuan, Setup, & Red-Team Stress Test
 
----
-
-### 5. Filter Anti-Slop Otomatis (`antislop` — Aktif Setiap Sesi)
-
-Diadaptasi dari [`miqdadbadjuber/anti-slop`](https://github.com/miqdadbadjuber/anti-slop) (MIT) agar langsung berjalan otomatis dalam mode `during` di setiap sesi (tanpa memutus alur untuk menanyakan pilihan mode lagi). Rule `always_on` (`antislop.md` / `codegen-rules/rules/AGENTS.md`) mengarahkan agent ke skill berikut sesuai konteks tugas:
-
-| Skill | Fokus Filter |
-| --- | --- |
-| `/antislop` | Core filter: Purpose Test, standar Craftsmanship `C-1..C-5`, dan Delivery Gate |
-| `/antislop-ui` | Desain UI/visual, hierarki warna, komponen, dan animasi yang punya tujuan |
-| `/antislop-copywriting` | Copywriting, headline, CTA, serta pemangkasan buzzword dan klaim kosong |
-| `/antislop-human` | Aksesibilitas WCAG (termasuk script `contrast-check.py`), fokus keyboard, empty/loading/error state |
-| `/antislop-layoutmobile` | Responsive breakpoint, grid reflow, no horizontal overflow, dan tap target |
-| `/antislop-code` | Kebersihan komentar kode (hapus banner dekoratif/narasi baris, sisakan alasan penting "why") |
-
----
-
-### 6. Bantuan, Setup, & Red-Team Stress Test
-
-| Skill | Kapan Dipakai | Fungsi |
+| Skill | Fungsi | Keterangan |
 | --- | --- | --- |
-| `/codegen-help` | Lupa nama skill atau fungsinya | Menampilkan contekan cepat seluruh `/codegen` skills |
-| `/codegen-setup` | Baru install di mesin/project baru atau cek konfigurasi | Verifikasi Go CLI, MCP config, ChromaDB storage, skills, dan TUI |
-| `/setup-codegen-memory` | MCP `codegen-memory` tidak nyambung atau TUI kosong | Troubleshooting path ChromaDB, env var, dan koneksi MCP server |
-| `/the-opposite` | Ingin menguji ketangguhan test suite & skill `/review` | Mode adversarial/red-team yang menantang asumsi atau menyuntikkan simulasi bug realistis untuk menguji deteksi defect |
+| `/codegen-help` | Ringkasan cepat daftar skill | Cheatsheet seluruh perintah `/codegen` |
+| `/codegen-setup` | Verifikasi instalasi lingkungan | Validasi binary CLI, storage path, config, dan skills |
+| `/setup-codegen-memory` | Troubleshooting koneksi MCP | Diagnostik mendalam status ChromaDB dan environment variables |
+| `/the-opposite` | Adversarial / Red-team testing | Injeksi simulasi defect realistis untuk menguji ketangguhan test suite |
 
 ---
 
 ## Per-Project vs Global Scoping
 
-Kamu bisa memilih isolasi memory per project atau global saat menjalankan `codegen init`:
+Anda dapat menentukan isolasi basis data memori saat menjalankan `codegen init`:
 
-| Mode | Lokasi Database ChromaDB | File Config yang Ditulis | Cara Buka TUI |
+| Mode | Lokasi Database ChromaDB | File Konfigurasi | Cara Buka TUI |
 | --- | --- | --- | --- |
-| **Per-project** (default) | `<project>/chroma_data` | `.codegen/config.json`, `.gemini/mcp_config.json`, `.agents/skills/`, `.agents/rules/antislop.md` (`always_on`), *(dan `.agents/plugins/codegen-memory/` jika MCP global dinamis belum aktif)* | `codegen tui` |
-| **Global** | `~/.codegen/chroma_data` | `~/.codegen/config.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/config/skills/`, `~/.gemini/config/plugins/codegen-rules/` (`rules/AGENTS.md`) | `codegen tui --global` |
-
-**Bagaimana `codegen run` (MCP server) memilih database?**
-- Saat dijalankan di dalam project yang sudah `codegen init`, MCP otomatis memakai `<project>/chroma_data` milik project tersebut.
-- Saat dijalankan di folder yang belum di-init, MCP otomatis fallback ke database global (`~/.codegen/chroma_data`).
-
----
-
-## MemoryTUI (`codegen tui`)
-
-Buka antarmuka terminal untuk menginspeksi isi ChromaDB:
-
-```bash
-codegen tui           # Buka database per-project saat ini
-codegen tui --global  # Buka database global (~/.codegen/chroma_data)
-```
-
-Kontrol di dalam TUI:
-- **Mouse**: Klik tab `1 Inspector` / `2 Session Context` / `3 Note Graph`, klik baris memory, klik/drag-and-drop node atau label untuk memindahkan posisinya, drag area kosong canvas untuk menggeser (pan) graph, klik neighbor atau tombol toolbar di **Note Graph**, klik kotak search, klik **`↻ Reload`**, dan scroll wheel (zoom pada canvas graph atau scroll pada panel detail).
-- **Keyboard**:
-  - `/` — Fokus search semantik (`Enter` cari, `Esc` batal)
-  - `↑` / `↓` atau `j` / `k` — Pilih memory (atau navigasi node secara spasial di **Note Graph**)
-  - `Tab`, `1`, `2`, `3` — Pindah antara **Inspector**, **Session Context**, dan **Note Graph** (graf relasi ala Obsidian dari `links`, `[[wiki-links]]`, dan `#tags`)
-  - Di tab **Note Graph**: `n` / `p` (ganti node), `+` / `-` / `0` (zoom & reset `1.0x`), `F` (fit seluruh graph), `R` (reset posisi layout hasil drag), `H` / `J` / `K` / `L` & `f` (pan & center), `t` (toggle `#Tags`), `o` (toggle Orphans), `Enter` (buka node di **Inspector**)
-  - `r` — Reload data dari ChromaDB
-  - `c` — Copy isi memory ke clipboard
-  - `d` — Hapus memory terpilih
-  - `q` / `Ctrl+C` — Keluar
+| **Per-project** (default) | `<project>/chroma_data` | `.codegen/config.json`, `.gemini/mcp_config.json`, `.agents/skills/` | `codegen tui` |
+| **Global** | `~/.codegen/chroma_data` | `~/.codegen/config.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/config/skills/` | `codegen tui --global` |
 
 ---
 
 ## Referensi Perintah CLI
 
 ```bash
-codegen                     # Menampilkan logo, deskripsi, dan daftar perintah
-codegen --version           # Menampilkan versi (`-v`, `codegen version`)
+codegen                     # Menampilkan ASCII logo, deskripsi, dan bantuan
+codegen --version           # Menampilkan versi rilis (-v, codegen version)
 
-codegen init                # Setup interaktif (Clack-style wizard)
-codegen init --project -y   # Setup per-project non-interaktif dengan default
-codegen init --global -y    # Setup global non-interaktif dengan default
-# Flag tambahan `init`: --name <nama>, --path <dir>, --no-skills
+codegen init                # Wizard interaktif (Clack-style)
+codegen init --project -y   # Setup per-project non-interaktif
+codegen init --global -y    # Setup global non-interaktif
+# Flags: --name <nama>, --path <dir>, --no-skills
 
 codegen tui                 # Buka MemoryTUI per-project
-codegen tui --global        # Buka MemoryTUI global (`-g`)
-codegen tui -c <nama>       # Pilih nama collection ChromaDB (default: 'default')
+codegen tui --global        # Buka MemoryTUI global (-g)
+codegen tui -c <collection> # Tentukan koleksi ChromaDB (default: 'default')
 
-codegen run                 # Jalankan MCP server (stdio JSON-RPC 2.0)
-codegen skills list         # Cek status skills & rules (new/outdated/up-to-date/custom)
-codegen skills update       # Update/sync skills & rules di project saat ini
-codegen skills update -g    # Update/sync skills & rules secara global
-# Flag tambahan `skills update`: [skill...], --path <dir>, --dry-run, --no-rules, --remote, --ref <ref>
-codegen update              # Update binary codegen dari GitHub via `go install`
-codegen uninstall           # Hapus binary global codegen (alias: `remove`)
+codegen run                 # Jalankan server MCP (stdio JSON-RPC 2.0)
+codegen skills list         # Cek daftar dan status sinkronisasi skills
+codegen skills update       # Update/sync skills di project saat ini
+codegen skills update -g    # Update/sync skills secara global
+codegen skills add <source> # Install skill baru via skills.sh
+codegen delete              # Hapus konfigurasi dan registrasi MCP (--global / --path / --purge)
+codegen update              # Update binary CLI dari GitHub via go install
+codegen uninstall           # Hapus instalasi binary codegen
 ```
 
 ---
 
 ## MCP Tools (`codegen run`)
 
-Server MCP mengekspos 3 tool standar untuk agen AI:
+Server MCP mengekspos 3 tool inti berstandar JSON-RPC 2.0:
 
-- `save_memory(content, memory_id?, tags?, node_type?, links?, collection_name?, workspace_path?)`
-- `search_memory(query, n_results?, collection_name?, workspace_path?)`
-- `delete_memory(memory_id, collection_name?, workspace_path?)`
+- **`save_memory`**: `(content, memory_id?, tags?, node_type?, links?, collection_name?, workspace_path?)`
+- **`search_memory`**: `(query, n_results?, collection_name?, workspace_path?)`
+- **`delete_memory`**: `(memory_id, collection_name?, workspace_path?)`
 
 ---
 
@@ -263,23 +261,22 @@ Server MCP mengekspos 3 tool standar untuk agen AI:
 
 ```text
 .
-├── assets.go           # Embed .agents/skills & .agents/rules ke dalam binary CLI (go:embed)
-├── cmd/codegen/        # Entrypoint utama binary `codegen`
+├── assets/             # Dokumentasi visual (logo, terminal CLI, skills list, TUI)
+├── assets.go           # Embed .agents/skills ke binary Go (go:embed)
+├── cmd/codegen/        # Entrypoint binary CLI
 ├── internal/
-│   ├── brand/          # Logo ANSI Shadow `CODEGEN` & terminal color detection
-│   ├── chroma/         # Path scoping + embedded ChromaDB PersistentClient (ONNX)
-│   ├── cli/            # Cobra CLI commands & flags
-│   ├── initwizard/     # Interactive Clack-style setup wizard
-│   ├── mcp/            # Stdio MCP server + deteksi workspace via roots/list
-│   ├── skills/         # Per-project & global skills/rules sync engine (+ --remote)
-│   └── tui/            # Bubble Tea + Lipgloss MemoryTUI (mouse + keyboard)
-├── .agents/
-│   ├── rules/          # Rule `always_on` (`antislop.md`) untuk setiap sesi
-│   └── skills/         # 24 bundled agent skills (workflow, memory, create-pr, antislop*)
-└── scripts/            # Installer & local setup scripts (`install.sh`, `setup.sh`)
+│   ├── brand/          # Logo ASCII Shadow & styling terminal
+│   ├── chroma/         # Path scoping + embedded ChromaDB PersistentClient
+│   ├── cli/            # Subcommand Cobra & flags
+│   ├── initwizard/     # Clack-style setup & delete wizard
+│   ├── mcp/            # Stdio JSON-RPC MCP server
+│   ├── skills/         # Engine sinkronisasi skills (lokal & remote)
+│   └── tui/            # Bubble Tea + Lipgloss MemoryTUI
+├── .agents/skills/     # 18 bundled agent skills
+└── scripts/            # Script setup & installer (install.sh, setup.sh, install.ps1)
 ```
 
-Menjalankan seluruh unit test:
+Untuk menjalankan pengujian unit test lengkap:
 
 ```bash
 go test ./...
@@ -289,5 +286,4 @@ go test ./...
 
 ## Lisensi
 
-Proyek ini menggunakan lisensi [MIT](./LICENSE).
-
+Didistribusikan di bawah lisensi terbuka [MIT](./LICENSE).

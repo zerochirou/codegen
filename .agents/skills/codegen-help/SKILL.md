@@ -1,6 +1,6 @@
 ---
 name: codegen-help
-description: Quick reference guide for all /codegen skills, workflow phases, PR creation, antislop, and memory commands.
+description: Quick reference guide for all /codegen skills, workflow phases, PR creation, and memory commands.
 ---
 
 # /codegen-help — Command & Skill Reference
@@ -20,16 +20,7 @@ Present this concise reference when the user asks what `/codegen` can do or whic
 - **`/ship`** — Persist durable decisions to `codegen-memory` and deliver a verified summary.
 - **`/create-pr`** — Verify branch/diff/PR template, push safely, and open a GitHub PR via `gh pr create`.
 
-## 3. Anti-Slop Quality Filter (Auto-Active Every Session)
-Adapted from `miqdadbadjuber/anti-slop` (MIT) and auto-activated in `during` mode via always-on rules installed by `codegen init`:
-- **`/antislop`** — Core filter (Purpose Test, Craftsmanship `C-1..C-5`, Delivery Gate).
-- **`/antislop-ui`** — UI/visual hierarchy, color, components, and motion checks.
-- **`/antislop-copywriting`** — Product prose, headlines, CTAs, and cutting AI marketing buzzwords.
-- **`/antislop-human`** — Accessibility checks (WCAG contrast script, keyboard focus, empty/loading/error states).
-- **`/antislop-layoutmobile`** — Responsive breakpoints, grid reflow, overflow, and tap targets.
-- **`/antislop-code`** — Code comment hygiene (strip decorative separators/narrations, keep concise "why" comments).
-
-## 4. Memory Management
+## 3. Memory Management
 - **`/remember <info>`** — Save an atomic knowledge node (`node_type`, `links`, `tags`) without duplicates.
 - **`/update-memory`** — Update an existing memory node in-place by `memory_id`.
 - **`/forget`** — Find and delete obsolete or incorrect memory nodes.
